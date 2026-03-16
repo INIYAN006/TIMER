@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Birthday Countdown</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ff6ec4, #7873f5);
+      font-family: 'Poppins', sans-serif;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2.5em;
+      color: #fff;
+      text-shadow: 0 0 20px rgba(255,255,255,0.8);
+      animation: glow 2s infinite alternate;
+      margin-bottom: 20px;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #fff; }
+      to { text-shadow: 0 0 30px #ffeb3b, 0 0 50px #ff6ec4; }
+    }
+
+    .timer {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      background: rgba(255,255,255,0.1);
+      padding: 20px 30px;
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 30px rgba(0,0,0,0.3);
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .unit {
+      text-align: center;
+      color: #fff;
+    }
+
+    .number {
+      font-size: 2.5em;
+      font-weight: bold;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); color: #fff; }
+      50% { transform: scale(1.2); color: #ffeb3b; }
+      100% { transform: scale(1); color: #fff; }
+    }
+
+    .label {
+      font-size: 1em;
+      opacity: 0.8;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    @media (max-width: 600px) {
+      .timer {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .number {
+        font-size: 2em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>🎉 Birthday Countdown 🎉</h1>
+  
+  <div class="timer" id="birthdayTimer">
+    <div class="unit"><div class="number" id="days">0</div><div class="label">Days</div></div>
+    <div class="unit"><div class="number" id="hours">0</div><div class="label">Hours</div></div>
+    <div class="unit"><div class="number" id="minutes">0</div><div class="label">Minutes</div></div>
+    <div class="unit"><div class="number" id="seconds">0</div><div class="label">Seconds</div></div>
+  </div>
+
+  <canvas id="confetti"></canvas>
+
+  <script>
+    // Set your target date/time here
+    const birthday = new Date("2026-03-17T00:00:00");
+
+    function updateTimer() {
+      const now = new Date();
+      let diff = birthday - now; // countdown, not elapsed time
+
+      if (diff < 0) {
+        diff = 0; // stop at zero
+      }
+
+      const totalSeconds = Math.floor(diff / 1000);
+      let days = Math.floor(totalSeconds / (3600 * 24));
+      let hours = Math.floor((totalSeconds % (3600 * 24)) / 3600);
+      let minutes = Math.floor((totalSeconds % 3600) / 60);
+      let seconds = totalSeconds % 60;
+
+      document.getElementById("days").textContent = days;
+      document.getElementById("hours").textContent = hours;
+      document.getElementById("minutes").textContent = minutes;
+      document.getElementById("seconds").textContent = seconds;
+    }
+
+    updateTimer();
+    setInterval(updateTimer, 1000);
+
+    // Simple confetti animation
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const confettiPieces = Array.from({length: 100}, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 6 + 2,
+      d: Math.random() * 2 + 1,
+      color: `hsl(${Math.random()*360},100%,50%)`
+    }));
+
+    function drawConfetti() {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      confettiPieces.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        p.y += p.d;
+        if(p.y > canvas.height) {
+          p.y = 0;
+          p.x = Math.random() * canvas.width;
+        }
+      });
+    }
+    setInterval(drawConfetti, 30);
+
+    window.addEventListener("resize", () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
